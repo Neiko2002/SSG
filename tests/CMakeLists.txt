@@ -10,6 +10,9 @@ target_link_libraries(test_ssg_index_sift1m PRIVATE ${PROJECT_NAME})
 add_executable(test_ssg_index_sift1m_evaluation test_ssg_index_sift1m_evaluation.cpp)
 target_link_libraries(test_ssg_index_sift1m_evaluation PRIVATE ${PROJECT_NAME})
 
+add_executable(test_ssg_index_sift1m_explore test_ssg_index_sift1m_explore.cpp)
+target_link_libraries(test_ssg_index_sift1m_explore PRIVATE ${PROJECT_NAME})
+
 add_executable(test_ssg_index_sift1m_stats test_ssg_index_sift1m_stats.cpp)
 target_link_libraries(test_ssg_index_sift1m_stats PRIVATE ${PROJECT_NAME})
 

@@ -33,18 +33,21 @@ static auto read_top_list(const char* fname, size_t& d_out, size_t& n_out)
     uint32_t dims;
     ifstream.read(reinterpret_cast<char*>(&dims), sizeof(int));
     assert((dims > 0 && dims < 1000000) || !"unreasonable dimension");
-    assert((file_size - 4) % ((dims + 1) * 4) == 0 || !"weird file size");
-    size_t n = (file_size - 4) / ((dims + 1) * 4);
+    assert(file_size % ((dims + 1) * 4) == 0 || !"weird file size");
+    size_t n = file_size / ((dims + 1) * 4);
 
     d_out = dims;
     n_out = n;
 
     auto x = std::make_unique<uint32_t[]>(n * (dims + 1));
+    ifstream.seekg(0);
     ifstream.read(reinterpret_cast<char*>(x.get()), n * (dims + 1) * sizeof(uint32_t));
-    if (!ifstream) assert(ifstream.gcount() == static_cast<int>(n * (dims + 1)) || !"could not read whole file");
+    if (!ifstream) 
+        assert(ifstream.gcount() == static_cast<int>(n * (dims + 1)) || !"could not read whole file");
 
     // shift array to remove row headers
-    for (size_t i = 0; i < n; i++) memmove(&x[i * dims], &x[1 + i * (dims + 1)], dims * sizeof(uint32_t));
+    for (size_t i = 0; i < n; i++) 
+        memmove(&x[i * dims], &x[1 + i * (dims + 1)], dims * sizeof(uint32_t));
 
     ifstream.close();
     return x;
@@ -52,7 +55,6 @@ static auto read_top_list(const char* fname, size_t& d_out, size_t& n_out)
 
 static void compute_stats(const char* graph_file, const uint32_t feature_dims, const char* top_list_file) {
     std::cout << "Compute graph stats of " << graph_file << std::endl;
-
 
     size_t top_list_dims;
     size_t top_list_count;
@@ -154,8 +156,8 @@ int main(int argc, char** argv) {
         std::cout << "__AVX__ is set" << std::endl;
     #endif
 
-    auto ssg_file         = R"(c:/Data/Feature/SIFT1M/ssg/sift.ssg)"; // GQ 0.418916, avg degree 39.1018, min_out 4, max_out 50, min_in 4, max_in 159, zero in nodes 0
-    auto top_list_file = R"(c:/Data/Feature/SIFT1M/SIFT1M/sift_base_top200_p0.998.ivecs)";
+    auto ssg_file       = R"(c:/Data/Feature/SIFT1M/ssg/sift.ssg)"; // GQ 0.418916, avg degree 39.1018, min_out 4, max_out 50, min_in 4, max_in 159, zero in nodes 0
+    auto top_list_file  = R"(c:/Data/Feature/SIFT1M/SIFT1M/sift_base_top1000.ivecs)";
     compute_stats(ssg_file, 128, top_list_file);
 
     std::cout << "Finished" << std::endl;

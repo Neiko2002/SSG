@@ -116,7 +116,7 @@ struct SimpleNeighbors {
   std::vector<SimpleNeighbor> pool;
 };
 
-static inline int InsertIntoPool(Neighbor *addr, unsigned K, Neighbor nn) {
+static inline int InsertIntoPool(Neighbor *addr, unsigned K, Neighbor& nn) {
   // find the location to insert
   int left = 0, right = K - 1;
   if (addr[left].distance > nn.distance) {
