@@ -46,7 +46,7 @@ void IndexSSG::Load(const char *filename) {
   eps_.resize(n_ep);
   in.read((char *)eps_.data(), n_ep*sizeof(unsigned));
   // width=100;
-  unsigned cc = 0;
+  float cc = 0;
   while (!in.eof()) {
     unsigned k;
     in.read((char *)&k, sizeof(unsigned));
@@ -307,7 +307,7 @@ void IndexSSG::InterInsert(unsigned n, unsigned range, float threshold,
 
 void IndexSSG::Link(const Parameters &parameters, SimpleNeighbor *cut_graph_) {
   
-  std::cerr << "Graph Link" << std::endl;
+  std::cout << "Graph Link" << std::endl;
   unsigned progress = 0;
   unsigned percent = 100;
   unsigned step_size = nd_ / percent;
@@ -333,13 +333,20 @@ void IndexSSG::Link(const Parameters &parameters, SimpleNeighbor *cut_graph_) {
       cnt++;
       if (cnt % step_size == 0) {
         LockGuard g(progress_lock);
-        std::cout << progress++ << "/" << percent << " completed" << std::endl;
+        std::cout << progress++ << "/" << percent << " completed. memory usage: " << getCurrentRSS() / 1000000 << " Mb, peak memory usage: " << getPeakRSS() / 1000000 << " Mb" << std::endl;
       }
     }
 
+    std::cout << std::endl << "Graph Link insert" << std::endl;
+    progress = 0;
 #pragma omp for schedule(dynamic, 100)
     for (int64_t n = 0; n < nd_; ++n) {
       InterInsert(n, range, threshold, locks, cut_graph_);
+
+      if (n % step_size == 0) {
+        LockGuard g(progress_lock);
+        std::cout << progress++ << "/" << percent << " completed. memory usage: " << getCurrentRSS() / 1000000 << " Mb, peak memory usage: " << getPeakRSS() / 1000000 << " Mb" << std::endl;
+      }
     }
   }
 }
@@ -348,12 +355,15 @@ void IndexSSG::Build(size_t n, const float *data,
                      const Parameters &parameters) {
   std::string nn_graph_path = parameters.Get<std::string>("nn_graph_path");
   unsigned range = parameters.Get<unsigned>("R");
+  std::cout << "Load Efanna graph: " << nn_graph_path.c_str() << std::endl;
   Load_nn_graph(nn_graph_path.c_str());
   data_ = data;
   init_graph(parameters);
   SimpleNeighbor *cut_graph_ = new SimpleNeighbor[nd_ * (size_t)range];
   Link(parameters, cut_graph_);
+  std::cout << "Linking finished" << std::endl;
   final_graph_.resize(nd_);
+  std::cout << "Resize finished" << std::endl;
 
   for (size_t i = 0; i < nd_; i++) {
     SimpleNeighbor *pool = cut_graph_ + i * (size_t)range;
@@ -371,6 +381,7 @@ void IndexSSG::Build(size_t n, const float *data,
     }
   }
 
+  std::cout << "DFS expand" << std::endl;
   DFS_expand(parameters);
 
   unsigned max, min, avg;
@@ -447,7 +458,7 @@ void IndexSSG::Explore(const unsigned initial_node_id, const float *x, const siz
   auto max_id = std::numeric_limits<unsigned int>::max();
   auto max_dist = std::numeric_limits<float>::max();
   for (; L < K_target; L++)
-    retset[L] = Neighbor(max_id, max_dist, true);
+    retset[L] = Neighbor(max_id, max_dist, false);
 
   // try other elements
   int k = 0;
@@ -827,6 +838,7 @@ void IndexSSG::DFS_expand(const Parameters &parameter) {
     flags[rootid]=true;
 
     std::vector<unsigned> uncheck_set(1);
+    uint32_t added_edge_count = 0;
 
     while(uncheck_set.size() >0){
       while(!myqueue.empty()){
@@ -851,6 +863,7 @@ void IndexSSG::DFS_expand(const Parameters &parameter) {
         for(unsigned j=0; j<nd_; j++){
           if(flags[j] && final_graph_[j].size()<range){
             final_graph_[j].push_back(uncheck_set[0]);
+            added_edge_count++;
             break;
           }
         }
@@ -858,6 +871,8 @@ void IndexSSG::DFS_expand(const Parameters &parameter) {
         flags[uncheck_set[0]]=true;
       }
     }
+
+    std::cout << "added_edge_count: " << added_edge_count << std::endl;
   }
 }
 

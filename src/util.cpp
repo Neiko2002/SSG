@@ -53,31 +53,32 @@ float* load_data(const char* filename, unsigned& num, unsigned& dim) {
 }
 
 float* data_align(float* data_ori, unsigned point_num, unsigned& dim) {
-#ifdef __AVX__
-#define DATA_ALIGN_FACTOR 8
-#else
-#ifdef __SSE2__
-#define DATA_ALIGN_FACTOR 4
-#else
-#define DATA_ALIGN_FACTOR 1
-#endif
-#endif
-  float* data_new = 0;
-  unsigned new_dim =
-      (dim + DATA_ALIGN_FACTOR - 1) / DATA_ALIGN_FACTOR * DATA_ALIGN_FACTOR;
-  struct alignas(DATA_ALIGN_FACTOR * 4) OverAligned { char b; };
-  data_new = (float*) new OverAligned[(size_t)point_num * (size_t)new_dim * sizeof(float)];
+  return data_ori;
+// #ifdef __AVX__
+// #define DATA_ALIGN_FACTOR 8
+// #else
+// #ifdef __SSE2__
+// #define DATA_ALIGN_FACTOR 4
+// #else
+// #define DATA_ALIGN_FACTOR 1
+// #endif
+// #endif
+//   float* data_new = 0;
+//   unsigned new_dim =
+//       (dim + DATA_ALIGN_FACTOR - 1) / DATA_ALIGN_FACTOR * DATA_ALIGN_FACTOR;
+//   struct alignas(DATA_ALIGN_FACTOR * 4) OverAligned { char b; };
+//   data_new = (float*) new OverAligned[(size_t)point_num * (size_t)new_dim * sizeof(float)];
 
-  for (size_t i = 0; i < point_num; i++) {
-    memcpy(data_new + i * new_dim, data_ori + i * dim, dim * sizeof(float));
-    memset(data_new + i * new_dim + dim, 0, (new_dim - dim) * sizeof(float));
-  }
+//   for (size_t i = 0; i < point_num; i++) {
+//     memcpy(data_new + i * new_dim, data_ori + i * dim, dim * sizeof(float));
+//     memset(data_new + i * new_dim + dim, 0, (new_dim - dim) * sizeof(float));
+//   }
 
-  dim = new_dim;
+//   dim = new_dim;
 
-  delete[] data_ori;
+//   delete[] data_ori;
 
-  return data_new;
+//   return data_new;
 }
 
 }  // namespace efanna2e

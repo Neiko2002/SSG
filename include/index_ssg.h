@@ -37,6 +37,10 @@ class IndexSSG : public Index {
     return final_graph_;
   }
 
+  std::vector<unsigned>& getSeedNodes() {
+    return eps_;
+  }
+
  protected:
   typedef std::vector<std::vector<unsigned>> CompactGraph;
   typedef std::vector<SimpleNeighbors> LockGraph;
