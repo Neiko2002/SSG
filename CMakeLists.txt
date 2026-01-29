@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.15)
+cmake_minimum_required(VERSION 3.19)
 
 project(ssg)
 
@@ -21,6 +21,10 @@ set(PYBIND11_FINDPYTHON ON)
 find_package(Python COMPONENTS Interpreter Development REQUIRED)
 find_package(pybind11 REQUIRED)
 
+set(DATA_PATH "data" CACHE PATH "Path to datasets directory")
+message(STATUS "Data Path: ${DATA_PATH}")
+
 # Source codes
 add_subdirectory(src)
 add_subdirectory(tests)
+add_subdirectory(benchmark)
