@@ -23,7 +23,7 @@ struct DatasetConfig {
     DatasetName dataset_name = DatasetName::SIFT1M;
     Metric metric = Metric::L2;
 
-    CreateGraphParams create_graph;  // Used for KNN graph filename generation
+    EfannaGraphParams create_graph;  // Used for KNN graph filename generation
     SSGBuildParams ssg;
 };
 
@@ -106,23 +106,23 @@ struct GraphPaths {
     GraphPaths(const Dataset& ds) : ssg_dir(ds.data_root() / ds.name() / "ssg"), efanna_dir(ds.data_root() / ds.name() / "efanna") {}
 
     // KNN graph base name (copied from efanna logic)
-    std::string knn_base_name(const CreateGraphParams& cg) const {
+    std::string knn_base_name(const EfannaGraphParams& cg) const {
         return string_format("K%u_L%u_It%u_S%u_R%u_(nTrees%u_mLevel%u)", cg.K, cg.L, cg.iter, cg.S, cg.R, cg.nTrees, cg.mLevel);
     }
 
-    std::string ssg_base_name(const CreateGraphParams& cg, const SSGBuildParams& ssg) const {
+    std::string ssg_base_name(const EfannaGraphParams& cg, const SSGBuildParams& ssg) const {
         return string_format("L%u_R%u_A%u_efa%s", ssg.L, ssg.R, ssg.A, knn_base_name(cg).c_str());
     }
 
     std::string graph_directory() const { return ssg_dir.string(); }
 
-    std::string efanna_file(const CreateGraphParams& cg) const { return (efanna_dir / (knn_base_name(cg) + ".efa")).string(); }
+    std::string efanna_file(const EfannaGraphParams& cg) const { return (efanna_dir / (knn_base_name(cg) + ".efa")).string(); }
 
-    std::string ssg_file(const CreateGraphParams& cg, const SSGBuildParams& ssg) const {
+    std::string ssg_file(const EfannaGraphParams& cg, const SSGBuildParams& ssg) const {
         return (ssg_dir / (ssg_base_name(cg, ssg) + ".ssg")).string();
     }
 
-    std::string graph_log_file(const CreateGraphParams& cg, const SSGBuildParams& ssg) const {
+    std::string graph_log_file(const EfannaGraphParams& cg, const SSGBuildParams& ssg) const {
         return (ssg_dir / (ssg_base_name(cg, ssg) + ".log")).string();
     }
 };
@@ -143,7 +143,7 @@ static void run_anns_test(efanna2e::Index* index,
                           size_t query_count,
                           size_t dim,
                           const Dataset& ds,
-                          const CreateGraphParams& cg,
+                          const EfannaGraphParams& cg,
                           bool use_half_gt) {
     auto ground_truth = ds.load_groundtruth(cg.anns_k, use_half_gt);
     wait_before_test();
@@ -157,7 +157,7 @@ static void run_explore_test(efanna2e::IndexSSG* index,
                              const float* query_data,
                              size_t query_count,
                              size_t dim,
-                             const CreateGraphParams& cg,
+                             const EfannaGraphParams& cg,
                              bool use_half_gt) {
     std::string entry_file = ds.explore_entry_vertex_file();
     const std::string explore_gt_file = ds.explore_groundtruth_file(use_half_gt);
@@ -214,7 +214,7 @@ static void run_explore_test(efanna2e::IndexSSG* index,
 }
 
 static void run_create_graph_test(const Dataset& ds,
-                                  const CreateGraphParams& cg,
+                                  const EfannaGraphParams& cg,
                                   const SSGBuildParams& ssg,
                                   const GraphPaths& paths,
                                   const LoadedData& base_data,
@@ -294,7 +294,7 @@ int main(int argc, char** argv) {
     const auto data_path = std::filesystem::path(DATA_PATH);
     log("data_path %s\n", data_path.string().c_str());
 
-    DatasetName ds_name = DatasetName::AUDIO;
+    DatasetName ds_name = DatasetName::ALL;
     std::string data_root = data_path.string();
     bool do_run = true;
 

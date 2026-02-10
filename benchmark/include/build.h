@@ -16,10 +16,9 @@
 #include "stopwatch.h"
 #include "util.h"
 
-
 namespace ssg::benchmark {
 
-struct CreateGraphParams {
+struct EfannaGraphParams {
     // NNDescent parameters
     unsigned K = 50;     // Number of neighbors
     unsigned L = 70;     // Candidate list size
